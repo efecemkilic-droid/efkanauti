@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>TIK BLAST</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151b;color:#f4f1e8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(100%,560px);display:flex;gap:6px;padding:0 8px;padding-right:116px;z-index:2;pointer-events:none}
+.stat{background:#1d2730ed;border:1px solid #d6c9a566;border-radius:12px;padding:6px 5px;min-width:0;flex:1;text-align:center;box-shadow:0 0 9px #b5d7ff12,inset 0 0 8px #8bdcff0a}
+.stat small{display:block;color:#b9b6aa;font-size:8px;letter-spacing:1.2px}.stat b{font-size:clamp(14px,4vw,18px);color:#fff4d8}
+.bestStat{border-color:#d6b85d99;box-shadow:0 0 12px #f4d98a33,inset 0 0 10px #f4d98a18}.bestStat b{color:#f4d27a;text-shadow:0 0 7px #f3cf6a88;animation:gold 2.8s ease-in-out infinite}
+@keyframes gold{50%{text-shadow:0 0 13px #ffe9a4,0 0 22px #d8ad4c;color:#fff0b8}}
+#artistMenu{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));z-index:6;display:flex;align-items:center;gap:6px;padding:4px 7px 4px 4px;border:1px solid #aeb5ba55;border-radius:20px;background:#1a2229dd;color:#b9c0c4;font-size:8px;letter-spacing:1.8px;opacity:.9}
+#artistMenu img{width:24px;height:24px;border-radius:50%;object-fit:cover;filter:grayscale(1);border:1px solid #aeb5ba88}
+#sound{position:fixed;right:12px;top:58px;z-index:3;width:34px;height:34px;border-radius:10px;background:#26313b;border:1px solid #ead8a855;color:#fff4d8;font-size:16px}
+#hint{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:8px;right:8px;text-align:center;color:#aaa99f;font-size:9px;letter-spacing:1.3px;pointer-events:none;z-index:2}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;background:#090e13df;backdrop-filter:blur(7px)}
+.panel{width:min(430px,100%);text-align:center;padding:27px 22px;border:1px solid #d6c9a566;border-radius:24px;background:linear-gradient(145deg,#28333bfa,#141c22fa);box-shadow:0 0 45px #0008;position:relative}
+.logo{font-size:clamp(40px,12vw,58px);font-weight:1000;letter-spacing:3px;color:#f4dfaa;text-shadow:0 3px 0 #66543b}
+.kicker{margin:8px 0 18px;color:#b9b6aa;font-size:10px;letter-spacing:3px}h2{font-size:22px;margin:10px 0}p{color:#d0d0c8;font-size:14px;line-height:1.5;margin:10px 0 20px}
+button{border:0;border-radius:15px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.primary{width:100%;padding:16px;color:#171b1e;background:linear-gradient(100deg,#f1d99b,#c4a86d);font-size:15px}
+.sub{font-size:10px;color:#aaa99f;margin-top:14px}
+.hidden{display:none!important}
+#loading{z-index:10;background:radial-gradient(ellipse at 50% 42%,#26323b 0%,#10171d 58%,#080d12 100%)}
+.loadIcon{width:112px;height:112px;margin:0 auto 18px;border-radius:28px;border:1px solid #d6c9a588;background:radial-gradient(circle at 35% 28%,#4b6475,#17242e 62%,#0b1118);display:grid;place-items:center;box-shadow:0 0 34px #78caff25,inset 0 0 24px #ffffff12}
+.loadIcon svg{width:74px;height:74px;filter:drop-shadow(0 0 9px #83dfff88)}
+.loadTitle{font-size:30px;font-weight:1000;letter-spacing:3px;color:#f4dfaa;text-shadow:0 2px 0 #66543b}
+.loadTrack{height:7px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:22px 4px 0}
+.loadFill{height:100%;width:0;background:linear-gradient(90deg,#79dfff,#f4dfaa);box-shadow:0 0 14px #79dfff;animation:loadBar 3s linear forwards}
+@keyframes loadBar{to{width:100%}}
+
+#instaCard{position:fixed;right:12px;top:54px;z-index:8;padding:15px 19px;background:#1b242c;border:1px solid #89939a66;border-radius:15px;box-shadow:0 12px 35px #0009;color:#f0f0eb;min-width:170px;text-align:center}
+#instaCard .ig{display:inline-block;font-size:18px;font-weight:900;letter-spacing:.5px;padding:5px 9px;position:relative}
+#instaCard .ig:after{content:"";position:absolute;inset:-4px -7px;border:3px solid #dc3c3c;border-radius:48% 42% 52% 38%;transform:rotate(-7deg);filter:drop-shadow(0 0 2px #e34b4b)}
+.plus{position:absolute;left:50%;top:0;color:#d9ff9d;font-size:13px;font-weight:900;opacity:0;pointer-events:none}.plus.pop{animation:scorePop .65s ease-out}
+@keyframes scorePop{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1;transform:translate(-50%,-12px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-34px) scale(.85)}}
+#toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-10px) scale(.9);z-index:4;opacity:0;pointer-events:none;color:#f7e6bd;font-weight:1000;letter-spacing:2px;text-align:center;text-shadow:0 0 18px #f2c96c;font-size:clamp(23px,7vw,34px);white-space:nowrap}
+#toast.show{animation:toast .95s ease-out}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,12px) scale(.8)}20%,70%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-18px) scale(1.04)}}
+#menuBtn{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));z-index:7;padding:9px 13px;background:#1a2229ee;border:1px solid #d6c9a566;color:#f4dfaa;font-size:11px;box-shadow:0 3px 14px #0007}
+#menuPanel .primary{margin-top:8px}
+.menuChoice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:12px;border-radius:12px;background:#111a22;color:#e8e4d8;font-size:12px}
+.menuChoice button{padding:9px 13px;background:#354858;color:#fff}
+#diamondHud{position:fixed;right:12px;top:58px;z-index:3;color:#8ff4ff;background:#152630dd;border:1px solid #6beaff66;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:900;pointer-events:none}
+#revive{background:linear-gradient(100deg,#9bf5ff,#53b9d1);margin-top:10px}
+.arrows{display:flex;justify-content:center;gap:22px;margin:10px 0 14px}
+.arrows span{font-size:27px;animation:bounce .8s ease-in-out infinite alternate}
+.arrows span:nth-child(1){color:#ff6464;transform:rotate(25deg)}.arrows span:nth-child(2){color:#71e6a1;animation-delay:.15s}.arrows span:nth-child(3){color:#72aaff;transform:rotate(-25deg);animation-delay:.3s}
+@keyframes bounce{to{translate:0 8px;scale:1.15}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="stat"><small>SCORE</small><b id="score">0000</b><span id="plus" class="plus"></span></div>
+ <div class="stat"><small>ZEIT</small><b id="time">00:00</b></div>
+ <div class="stat bestStat"><small>HIGHSCORE</small><b id="best">0000</b></div>
+ <div class="stat"><small>LEBEN</small><b id="lives">♥</b></div>
+</div>
+<button id="menuBtn">☰ MENÜ</button><div id="diamondHud">◆ <span id="diamonds">0</span></div>
+
+<button id="sound">♫</button>
+<div id="toast"></div>
+<div id="hint">PC: ← → ODER A/D · MAUS LINKS/RECHTS HALTEN · HANDY: LINKS/RECHTS HALTEN</div>
+
+<div class="overlay" id="loading"><div class="panel">
+ <div class="loadIcon"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="28" fill="none" stroke="#7edfff" stroke-width="3" opacity=".8"/><circle cx="50" cy="50" r="17" fill="#b9edff" opacity=".9"/><path d="M50 11 L43 48 L53 43 L47 88 L64 44 L54 49 L61 11 Z" fill="#f4dfaa" stroke="#fff4d8" stroke-width="2"/></svg></div>
+ <div class="loadTitle">TIK BLAST</div><div class="kicker">FAST HANDS · CLEAN HITS</div>
+ <div style="font-size:10px;letter-spacing:3px;color:#b9b6aa">WIRD GELADEN</div>
+ <div class="loadTrack"><div class="loadFill"></div></div>
+ </div></div>
+<div class="overlay hidden" id="start"><div class="panel">
+ <div class="logo">TIK BLAST</div><div class="kicker">FAST HANDS · CLEAN HITS</div>
+ <h2>Bereit für den Blast?</h2><p>Halte die linke Bildschirmhälfte, um nach links zu fahren, und die rechte Hälfte, um nach rechts zu fahren. Du kannst den Finger auch über die Mitte ziehen. Sammle Energie-Kugeln, weiche den thematischen Gefahren aus und bleib in Bewegung.</p>
+ <button class="primary" id="play">SPIEL STARTEN</button>
+ <div class="sub">5 WELLEN · ENDLOSER LOOP · DIAMANTEN-SYSTEM</div>
+</div></div>
+
+<div class="overlay hidden" id="menuPanel"><div class="panel">
+ <div class="logo">PAUSE</div><div class="kicker">SPIEL ANGEHALTEN</div>
+ <div class="menuChoice"><span>Steuerung mit Pfeilen</span><button id="arrowToggle">AUS</button></div>
+ <div class="menuChoice"><span>Diamanten</span><b>◆ <span id="menuDiamonds">0</span></b></div><div class="menuChoice"><span>Instagram</span><b>39.efkan</b></div>
+ <button class="primary" id="resume">WEITERSPIELEN</button>
+ <div class="sub">DEIN SPIEL LÄUFT ERST NACH WEITER SPIELEN WEITER</div>
+</div></div>
+<div class="overlay hidden" id="over"><div class="panel">
+ <div class="kicker">RUN BEENDET</div><h2>Ah, schade.</h2><div class="logo" id="final">0000</div><p id="message">Dein Score</p>
+ <div class="arrows"><span>↘</span><span>↓</span><span>↙</span></div>
+ <button class="primary hidden" id="revive">◆ 15 DIAMANTEN · WIEDERBELEBEN</button><button class="primary" id="again">⟳ NOCHMAL STARTEN</button><div class="sub">NEUER RUN · SCHLAG DEINEN HIGH-SCORE</div>
+</div></div>
+
+<script>
+(()=>{
+const c=document.getElementById('game'),g=c.getContext('2d'),E=id=>document.getElementById(id);
+let w=innerWidth,h=innerHeight,ratio=1,pin=null,items=[],fx=[],score=0,best=+(localStorage.getItem('tikBlastBest')||0),lives=1,playing=false,last=0,clock=0,spawn=0,keys={left:false,right:false},sound=true,audio=null,combo=0,shake=0,wave=1,lastCatch=0,catcherType=1,eventActive=false,stormFlash=0,stormFlashWait=2.8,diamonds=+(localStorage.getItem('tikBlastDiamonds')||0),arrowMode=false,paused=false,revivedThisRun=false,lastDiamondScore=0;
+E('best').textContent=String(best).padStart(4,'0');E('diamonds').textContent=diamonds;E('menuDiamonds').textContent=diamonds;
+let viewW=innerWidth,viewH=innerHeight,arenaLeft=0;
+function fit(){
+ viewW=innerWidth;viewH=innerHeight;
+ if(viewW/viewH>0.72){h=viewH;w=Math.min(520,h*9/16,viewW);arenaLeft=(viewW-w)/2;}
+ else{w=viewW;h=viewH;arenaLeft=0;}
+ ratio=Math.min(devicePixelRatio||1,2);
+ c.width=viewW*ratio;c.height=viewH*ratio;c.style.width=viewW+'px';c.style.height=viewH+'px';
+ g.setTransform(ratio,0,0,ratio,0,0);
+ if(pin){pin.y=h*.82;pin.x=Math.max(24,Math.min(w-24,pin.x));}
+}
+addEventListener('resize',fit);fit();
+function tone(f=500,d=.08){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);o.frequency.value=f;v.gain.setValueAtTime(.045,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+E('sound').onclick=()=>{sound=!sound;E('sound').textContent=sound?'♫':'♪'};
+function syncDiamonds(){E('diamonds').textContent=diamonds;E('menuDiamonds').textContent=diamonds;localStorage.setItem('tikBlastDiamonds',String(diamonds))}
+function pauseGame(){if(!playing||paused)return;paused=true;keys.left=keys.right=false;touchDirections.clear();E('menuPanel').classList.remove('hidden');E('arrowToggle').textContent=arrowMode?'AN':'AUS';syncDiamonds()}
+function resumeGame(){if(!paused)return;paused=false;E('menuPanel').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
+E('menuBtn').onclick=pauseGame;E('resume').onclick=resumeGame;
+E('arrowToggle').onclick=()=>{arrowMode=!arrowMode;E('arrowToggle').textContent=arrowMode?'AN':'AUS';};
+
+
+function hud(){E('score').textContent=String(Math.floor(score)).padStart(4,'0');E('lives').textContent=lives?'♥ '.repeat(lives).trim():'—';E('time').textContent=String(Math.floor(clock/60)).padStart(2,'0')+':'+String(Math.floor(clock%60)).padStart(2,'0')}
+function showToast(t){E('toast').textContent=t;E('toast').classList.remove('show');void E('toast').offsetWidth;E('toast').classList.add('show')}
+function waveFor(t){return (Math.floor(t/20)%5)+1}
+function waveName(n){return ['WELLE 1 · NEON RUSH','WELLE 2 · FURNACE','WELLE 3 · DARK STORM','WELLE 4 · VOLT STORM','WELLE 5 · FROST BITE'][n-1]}
+
+function start(){score=0;lives=1;clock=0;lastDiamondScore=0;revivedThisRun=false;paused=false;E('menuPanel').classList.add('hidden');lastCatch=0;eventActive=false,stormFlash=0,stormFlashWait=2.8,diamonds=+(localStorage.getItem('tikBlastDiamonds')||0),arrowMode=false,paused=false,revivedThisRun=false,lastDiamondScore=0;spawn=.65;items=[];fx=[];combo=0;keys.left=keys.right=false;touchDirections.clear();pin={x:w/2,y:h*.82,inv:0,flash:0};playing=true;wave=1;E('start').classList.add('hidden');E('over').classList.add('hidden');hud();showToast('WELLE 1 BEGINNT');last=performance.now();tone(620,.12);requestAnimationFrame(loop)}
+setTimeout(()=>{E('loading').classList.add('hidden');E('start').classList.remove('hidden')},3000);
+E('play').onclick=start;E('again').onclick=start;
+E('revive').onclick=()=>{if(diamonds<15||revivedThisRun)return;diamonds-=15;syncDiamonds();revivedThisRun=true;lives=1;pin.inv=2.2;pin.flash=.5;E('over').classList.add('hidden');playing=true;last=performance.now();tone(820,.16);requestAnimationFrame(loop)};// Touch-Steuerung: Bildschirmmitte teilt links/rechts. Finger halten oder ziehen.
+const touchDirections = new Map();
+function refreshTouchKeys(){
+  let left=false,right=false;
+  for(const side of touchDirections.values()){
+    if(side==='left') left=true;
+    if(side==='right') right=true;
+  }
+  keys.left=left; keys.right=right;
+}
+function sideAt(clientX){ const x=clientX-arenaLeft; return x < w/2 ? 'left' : 'right'; }
+c.addEventListener('pointerdown',e=>{
+  if(!playing) return;
+  e.preventDefault();
+  touchDirections.set(e.pointerId,arrowMode?(e.clientX-arenaLeft<w/2?'left':'right'):sideAt(e.clientX));
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+  refreshTouchKeys();
+});
+c.addEventListener('pointermove',e=>{
+  if(!touchDirections.has(e.pointerId)) return;
+  e.preventDefault();
+  touchDirections.set(e.pointerId,arrowMode?(e.clientX-arenaLeft<w/2?'left':'right'):sideAt(e.clientX));
+  refreshTouchKeys();
+});
+function endTouch(e){
+  if(touchDirections.delete(e.pointerId)) refreshTouchKeys();
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(name=>c.addEventListener(name,endTouch));
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['arrowleft','arrowright','a','d'].includes(k))e.preventDefault();
+ if(k==='arrowleft'||k==='a')keys.left=true;
+ if(k==='arrowright'||k==='d')keys.right=true;
+});
+addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')keys.left=false;
+ if(k==='arrowright'||k==='d')keys.right=false;
+});
+addEventListener('blur',()=>{keys.left=keys.right=false;touchDirections.clear()});
+function burst(x,y,col,n=20){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=55+Math.random()*230;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.32+Math.random()*.42,c:col,r:1.5+Math.random()*3.2})}}
+function safeX(x){return Math.max(25,Math.min(w-25,x))}
+function addOrb(x=null,delay=0,hard=false){
+ const sizes=hard?[9,12,15,18,21]:[8,11,14,18];
+ const r=sizes[Math.floor(Math.random()*sizes.length)];
+ const speed=hard?230+Math.random()*70:wave===1?165+Math.random()*35:190+Math.random()*45;
+ const drift=hard?(Math.random()<.5?-1:1)*(22+Math.random()*42):0;
+ const xx=x===null?safeX(pin.x+(Math.random()*2-1)*Math.min(w*.48,Math.max(90,(h*.78/speed)*300))):safeX(x);
+ items.push({x:xx,y:-25-delay*48,r,type:'orb',speed,phase:Math.random()*6,transformAt:(wave===5&&Math.random()<.22)?1.0+Math.random()*.65:0,transformTo:'ice',points:r<=9?68:r<=12?52:r<=15?34:r<=18?22:16,drift,driftPhase:Math.random()*6,hard,flash:0});
+}
+function addFire(fast=false,x=null,delay=0){
+ const speed=fast?285+Math.random()*75:wave===2?205+Math.random()*45:wave===3?245+Math.random()*55:205+Math.random()*45;
+ const xx=x===null?safeX(pin.x+(Math.random()*2-1)*Math.min(w*.45,240)):safeX(x);
+ items.push({x:xx,y:-30-delay*50,r:13+Math.random()*4,type:'fire',speed,phase:Math.random()*6,spin:Math.random()*6,drift:(Math.random()-.5)*65,aim:(Math.random()-.5)*90});
+}
+
+function addHazard(type,x=null,delay=0){
+ const xx=x===null?safeX(24+Math.random()*(w-48)):safeX(x);
+ const base={x:xx,y:-35-delay*55,type,speed:210+Math.random()*65,phase:Math.random()*6,dead:false};
+ if(type==='laser'){base.y=0;base.lane=Math.round(xx/(w/5));base.width=Math.max(34,w*.105);base.telegraph=.85;base.active=1.15;base.speed=0;}
+ if(type==='pan'){base.r=18;base.speed=190+Math.random()*40;}
+ if(type==='ice'){base.r=12;base.speed=285+Math.random()*65;base.spin=(Math.random()-.5)*5;}
+ if(type==='acid'){base.r=15;base.speed=220;base.splash=false;}
+ if(type==='wall'){base.width=Math.max(45,w*.16);base.height=34;base.speed=235;}
+ if(type==='blade'){base.r=17;base.speed=260;base.spin=3;}
+ items.push(base);
+}
+function spawnWave(){
+ const lane=()=>safeX(24+Math.random()*(w-48));
+ if(wave===1){
+   if(Math.random()<.78)addOrb(lane());
+   if(Math.random()<.56)addFire(false,lane(),.12);
+   if(Math.random()<.12)addHazard('pan',lane(),.2); // rare pan-shaped surprise
+ }else if(wave===2){
+   // Furnace: fireballs only, mixing slower and faster speeds.
+   addFire(Math.random()<.42,lane());
+   if(Math.random()<.68)addFire(true,lane(),.24);
+   if(Math.random()<.28)addFire(Math.random()<.5,lane(),.48);
+ }else if(wave===3){
+   // Dark Storm: sparse falling storm shards; lightning briefly reveals the field.
+   if(Math.random()<.72)addOrb(lane(),0,true);
+   if(Math.random()<.34)addHazard('blade',lane(),.28);
+   
+ }else if(wave===4){
+   // Volt: electric balls zig-zag; occasional lightning lane.
+   addOrb(lane(),0,true);
+   if(Math.random()<.62)addOrb(lane(),.24,true);
+   if(Math.random()<.42)addHazard('laser',lane(),.38);
+ }else if(wave===5){
+   // Frost: fast pointed ice shards and temporary sliding walls.
+   addOrb(lane(),0,true);
+   addHazard('ice',lane(),.12);
+   if(Math.random()<.48)addHazard('ice',lane(),.36);
+ }
+}
+function finish(){playing=false;touchDirections.clear();keys.left=keys.right=false;E('final').textContent=String(Math.floor(score)).padStart(4,'0');if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('tikBlastBest',best);E('best').textContent=String(best).padStart(4,'0');E('diamonds').textContent=diamonds;E('menuDiamonds').textContent=diamonds;}E('message').textContent='Du hast '+Math.floor(score)+' Punkte gesammelt. Neuer Versuch?';E('revive').classList.toggle('hidden',diamonds<15||revivedThisRun);E('over').classList.remove('hidden');tone(150,.25)}
+function loop(now){
+ if(!playing)return;let dt=Math.min((now-last)/1000,.04);last=now;
+ const oldWave=wave;clock+=dt;wave=waveFor(clock);const cycle=Math.floor(clock/100);const intensity=1+Math.min(cycle,8)*0.16;
+ if(wave===3){
+   stormFlash=Math.max(0,stormFlash-dt);stormFlashWait-=dt;
+   if(stormFlashWait<=0){stormFlash=.16+Math.random()*.16;stormFlashWait=3.0+Math.random()*4.5;}
+ }else{stormFlash=0;stormFlashWait=2.8;}
+ if(wave!==oldWave){items=[];stormFlash=0;stormFlashWait=2.8;showToast(waveName(wave));tone(720,.13);}
+ if(!eventActive && Math.random()<0.000018){
+   const eventRoll=Math.random();
+   if(eventRoll<.34){
+     eventActive=true;showToast('ZEIT ANGEHALTEN!');const saved=playing;playing=false;
+     setTimeout(()=>{if(!document.hidden){playing=saved;last=performance.now();requestAnimationFrame(loop)}},850);
+   }else if(eventRoll<.68&&wave!==2){
+     eventActive=true;showToast('KUGELHAGEL!');for(let j=0;j<9;j++)addOrb(safeX(20+Math.random()*(w-40)),j*.12,wave>=4);
+     setTimeout(()=>eventActive=false,900);
+   }else{
+     eventActive=true;showToast('FEUERSTURM!');for(let j=0;j<5;j++)addFire(true,safeX(20+Math.random()*(w-40)),j*.16);
+     setTimeout(()=>eventActive=false,1100);
+   }
+ }
+ let dir=(keys.right?1:0)-(keys.left?1:0);pin.x=Math.max(24,Math.min(w-24,pin.x+dir*360*dt));pin.inv=Math.max(0,pin.inv-dt);pin.flash=Math.max(0,pin.flash-dt);
+ spawn-=dt;if(spawn<=0){spawnWave();spawn= (wave===1?.82+Math.random()*.3:wave===2?.92+Math.random()*.25:wave===3?.66+Math.random()*.18:.72+Math.random()*.2)/intensity;}
+ const tipX=pin.x,tipY=pin.y+(wave===2?0:-42);
+
+ for(let it of items){
+   if(it.type==='fire'&&it.y<h*.58&&Math.abs(it.x-pin.x)<w*.36){
+     it.x+=Math.sign(pin.x-it.x)*Math.min(Math.abs(pin.x-it.x),Math.abs(it.aim||0))*dt*.18;
+   }
+   if(it.type==='laser'){
+     if(it.y<0){it.y+=it.speed*dt;continue;}
+     it.phase+=dt;
+     if(it.telegraph>0){it.telegraph-=dt;}
+     else if(it.active>0){it.active-=dt;}
+     else it.dead=true;
+     if(it.telegraph<=0&&it.active>0&&Math.abs(pin.x-it.x)<it.width*.5){
+       lives=0;combo=0;it.dead=true;burst(pin.x,pin.y,'#ff3e72',30);hud();finish();return;
+     }
+     continue;
+   }
+   const oldY=it.y;
+   it.y+=it.speed*(1+Math.min(cycle,8)*0.045)*dt;it.phase+=dt*3;
+   if(it.type==='orb'&&it.transformAt>0){it.transformAt-=dt;if(it.transformAt<=0){it.type=it.transformTo||'ice';it.r=16;it.points=0;it.speed+=55;showToast(wave===5?'EISKRISTALL!':'ACHTUNG!');burst(it.x,it.y,wave===5?'#b9efff':'#ffb36b',10);}}
+   if(it.drift&&it.type==='orb'){it.x+=Math.sin(it.phase*1.35+(it.driftPhase||0))*it.drift*dt;if(it.hard){it.x+=Math.sin(it.phase*2.7)*it.drift*.38*dt;it.flash=Math.max(0,(it.flash||0)-dt);if(Math.random()<.10)it.flash=.08+Math.random()*.12;}}
+   if(it.type==='ice'||it.type==='blade')it.spin=(it.spin||0)+dt*3;
+   it.x=safeX(it.x);
+   const dx=it.x-tipX,dy=it.y-tipY,d=Math.hypot(dx,dy);
+   // Collectible energy spheres always use a circular hitbox.
+   if(it.type==='orb'&&d<=it.r+(wave===2?18:2.2)){
+     score+=it.points;while(Math.floor(score/100)>lastDiamondScore){diamonds++;lastDiamondScore++;syncDiamonds();}combo++;pin.flash=.18;it.dead=true;burst(it.x,it.y,'#9beaff',Math.min(34,18+combo));tone(530+Math.min(combo,10)*48,.065);
+     E('plus').textContent='+'+it.points;E('plus').classList.remove('pop');void E('plus').offsetWidth;E('plus').classList.add('pop');
+     if(combo>1&&combo%5===0)showToast(combo+'× COMBO');
+   }else if(it.type==='fire'&&d<=it.r+1){
+     lives=0;combo=0;shake=9;it.dead=true;burst(it.x,it.y,'#ff6a42',27);tone(105,.22);hud();finish();return;
+   }else if(it.type==='pan'&&Math.hypot(dx,dy)<=it.r+13){
+     lives=0;it.dead=true;burst(it.x,it.y,'#ff9b55',24);hud();finish();return;
+   }else if((it.type==='ice'||it.type==='blade')&&Math.hypot(dx,dy+it.r*1.8)<=4){
+     // Sharp hazards only hit with their narrow tip/point.
+     lives=0;it.dead=true;burst(it.x,it.y,'#b8efff',22);hud();finish();return;
+   }else if(it.type==='acid'&&d<=it.r+5){
+     lives=0;it.dead=true;burst(it.x,it.y,'#8cff9a',22);hud();finish();return;
+   }else if(it.type==='wall'&&Math.abs(dx)<it.width*.5+7&&Math.abs(dy)<it.height*.5+8){
+     lives=0;it.dead=true;burst(it.x,it.y,'#c7e9ff',22);hud();finish();return;
+   }
+   if(it.y>h+50)it.dead=true;
+ }
+ items=items.filter(it=>!it.dead);
+ 
+ for(let p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.965;p.vy*=.965;p.t-=dt;}fx=fx.filter(p=>p.t>0);
+ hud();draw();requestAnimationFrame(loop)
+}
+function draw(){
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,viewW,viewH);g.fillStyle='#080c11';g.fillRect(0,0,viewW,viewH);g.save();g.translate(arenaLeft,0);g.beginPath();g.rect(0,0,w,h);g.clip();
+ if(wave===3){
+   const flash=stormFlash>0;
+   g.fillStyle=flash?'rgba(75,105,190,.13)':'rgba(0,0,8,.42)';
+   g.fillRect(0,0,w,h);
+ }
+ const themes=[
+  ['#1c2930','#10151b','#c9b88a18'],
+  ['#4a1718','#17090d','#ff8a5c26'],
+  ['#090d18','#03050b','#718dff20'],
+  ['#10283a','#07121f','#70dfff25'],
+  ['#26364d','#0d1728','#b9e7ff22'],
+  ['#183b31','#081b17','#86ff9c22'],
+  ['#302044','#100b1d','#d5a0ff28']
+ ];
+ const theme=themes[wave-1]||themes[0];
+ let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,theme[0]);grad.addColorStop(1,theme[1]);g.fillStyle=grad;g.fillRect(0,0,w,h);
+ // Soft atmospheric glow, without changing the original game silhouette.
+ const glow=g.createRadialGradient(w*.5,h*.42,10,w*.5,h*.42,Math.max(w,h)*.72);glow.addColorStop(0,theme[2]);glow.addColorStop(1,'transparent');g.fillStyle=glow;g.fillRect(0,0,w,h);
+ g.strokeStyle=theme[2];g.lineWidth=1;let offset=(clock*24)%48;for(let y=offset;y<h;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ for(let i=0;i<30;i++){let x=(i*151.7)%w,y=(i*89.1+clock*7)%h;g.fillStyle='#e7e0ca33';g.fillRect(x,y,1.3,1.3)}
+ for(let it of items){
+   if(wave===3 && it.y<h*.50 && stormFlash<=0) continue;
+   g.save();g.translate(it.x,it.y);
+   if(it.type==='orb')drawOrb(it);
+   else if(it.type==='fire')drawFire(it);
+   else drawHazard(it);
+   g.restore();
+ }
+ for(let p of fx){g.globalAlpha=Math.max(0,p.t/.7);g.fillStyle=p.c;g.shadowBlur=12;g.shadowColor=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+ if(arrowMode&&playing){
+   g.save();g.globalAlpha=.48;g.fillStyle='#dceeff';g.strokeStyle='#ffffff88';g.lineWidth=2;
+   for(const [x,txt] of [[48,'◀'],[w-48,'▶']]){g.beginPath();g.roundRect(x-30,h-92,60,58,16);g.fill();g.stroke();g.fillStyle='#10202b';g.font='bold 27px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,h-63);g.fillStyle='#dceeff';}
+   g.restore();
+ }
+ if(pin)drawPin();
+ g.restore();
+}
+
+function drawHazard(it){
+ if(it.type==='laser'){
+   if(it.y<0)return;
+   const tele=it.telegraph>0;
+   g.fillStyle=tele?'#ff3d7844':'#ff315b22';g.fillRect(-it.width/2,-h,it.width,h*2);
+   g.strokeStyle=tele?'#ff9bb4':'#ff315b';g.lineWidth=tele?2:it.width*.72;g.shadowBlur=tele?8:28;g.shadowColor='#ff315b';
+   g.beginPath();g.moveTo(0,-h);g.lineTo(0,h);g.stroke();
+   if(!tele){g.strokeStyle='#fff0f4';g.lineWidth=2;g.beginPath();g.moveTo(0,-h);g.lineTo(0,h);g.stroke();}
+   return;
+ }
+ if(it.type==='pan'){
+   g.rotate(Math.sin(it.phase)*.08);g.shadowBlur=20;g.shadowColor='#ff9b55';g.fillStyle='#ff9c4a';g.strokeStyle='#ffe2bd';g.lineWidth=2;
+   g.beginPath();g.arc(0,0,it.r,0,Math.PI*2);g.fill();g.stroke();
+   g.fillStyle='#4b2520';g.beginPath();g.arc(0,0,it.r*.55,0,7);g.fill();
+   g.fillStyle='#b97848';g.fillRect(it.r-2,-4,23,8);g.strokeRect(it.r-2,-4,23,8);
+   return;
+ }
+ if(it.type==='ice'||it.type==='blade'){
+   g.rotate(it.spin||0);g.shadowBlur=18;g.shadowColor=it.type==='ice'?'#9deeff':'#ff7bca';g.fillStyle=it.type==='ice'?'#a9efff':'#ff83c5';g.strokeStyle='#f4fdff';g.lineWidth=1.5;
+   g.beginPath();g.moveTo(0,-it.r*1.8);g.lineTo(it.r*.45,-it.r*.35);g.lineTo(it.r*.3,it.r);g.lineTo(0,it.r*.65);g.lineTo(-it.r*.3,it.r);g.lineTo(-it.r*.45,-it.r*.35);g.closePath();g.fill();g.stroke();
+   return;
+ }
+ if(it.type==='acid'){
+   g.shadowBlur=18;g.shadowColor='#78ff91';g.fillStyle='#8aff91';g.strokeStyle='#d9ff9d';g.lineWidth=2;
+   g.beginPath();g.moveTo(0,-it.r);g.bezierCurveTo(it.r,-it.r*.2,it.r,it.r*.8,0,it.r);g.bezierCurveTo(-it.r,it.r*.8,-it.r,-it.r*.2,0,-it.r);g.fill();g.stroke();
+   return;
+ }
+ if(it.type==='wall'){
+   g.shadowBlur=18;g.shadowColor='#9fdfff';g.fillStyle='#9bdfffaa';g.strokeStyle='#e3f8ff';g.lineWidth=2;
+   g.beginPath();g.roundRect(-it.width/2,-it.height/2,it.width,it.height,7);g.fill();g.stroke();
+   g.strokeStyle='#ffffff88';g.beginPath();g.moveTo(-it.width*.35,0);g.lineTo(it.width*.35,0);g.stroke();
+ }
+}
+function drawOrb(it){
+ const palettes={1:[185,205,225,245],2:[28,42,12],3:[185,205,220],4:[275,290,305],5:[195,215,235]};const palette=palettes[wave]||palettes[1];const hue=palette[Math.floor((clock*1.7+it.phase)%palette.length)],col=`hsl(${hue},76%,68%)`;
+ g.shadowBlur=it.hard?(it.flash>0?30:10):17;g.shadowColor=col;g.globalAlpha=it.hard&&it.flash>0?.55+Math.random()*.45:1;g.fillStyle=col;g.strokeStyle=`hsla(${hue},95%,88%,.95)`;g.lineWidth=1.8;g.beginPath();g.arc(0,0,it.r,0,Math.PI*2);g.fill();g.stroke();
+ g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=1.4;g.beginPath();g.arc(-it.r*.22,-it.r*.25,it.r*.48,Math.PI*1.05,Math.PI*1.8);g.stroke();g.globalAlpha=1;
+}
+function drawFire(it){
+ // A molten meteor/comet: bright core, faceted shell and a ragged ember tail.
+ g.rotate(Math.sin(it.phase)*.12);g.shadowBlur=20;g.shadowColor='#ff633b';
+ let tail=g.createLinearGradient(0,-29,0,20);tail.addColorStop(0,'#ff3e2e00');tail.addColorStop(.55,'#ff6638aa');tail.addColorStop(1,'#ffc15b');
+ g.fillStyle=tail;g.beginPath();g.moveTo(-5,9);g.quadraticCurveTo(-15,-8,-3,-30);g.quadraticCurveTo(0,-18,5,-10);g.quadraticCurveTo(14,2,5,12);g.closePath();g.fill();
+ let core=g.createRadialGradient(-3,-4,1,0,0,it.r+3);core.addColorStop(0,'#fff6bd');core.addColorStop(.35,'#ffb34e');core.addColorStop(.72,'#fa5639');core.addColorStop(1,'#7c2932');
+ g.fillStyle=core;g.beginPath();g.moveTo(0,-it.r-2);g.lineTo(it.r*.78,-it.r*.25);g.lineTo(it.r*.88,it.r*.55);g.lineTo(0,it.r+1);g.lineTo(-it.r*.9,it.r*.45);g.lineTo(-it.r*.7,-it.r*.5);g.closePath();g.fill();
+ for(let i=0;i<3;i++){let a=it.phase*2+i*2.1,xx=Math.cos(a)*it.r*1.45,yy=Math.sin(a)*it.r*1.2;g.fillStyle=i%2?'#ffbd5c':'#fff0a0';g.globalAlpha=.85;g.beginPath();g.arc(xx,yy,1.4,0,7);g.fill()}g.globalAlpha=1;
+}
+function drawPin(){
+ catcherType=wave;
+ g.save();g.translate(pin.x,pin.y);if(pin.inv>0&&Math.floor(clock*15)%2)g.globalAlpha=.28;
+ if(catcherType===2){
+   // Wave 2: small polished ball.
+   g.shadowBlur=pin.flash>0?22:12;g.shadowColor='#35e8ff';let b=g.createRadialGradient(-5,-9,1,0,0,19);b.addColorStop(0,'#fff9e8');b.addColorStop(.32,'#42eaff');b.addColorStop(.72,'#1479c9');b.addColorStop(1,'#09284f');g.fillStyle=b;g.beginPath();g.arc(0,0,17,0,Math.PI*2);g.fill();g.strokeStyle='#b9f8ffcc';g.stroke();g.restore();return;
+ }
+ if(catcherType===3){
+   // Wave 3: compact laser-grid clamp; two prongs define the catch opening.
+   g.shadowBlur=13;g.shadowColor='#ff70a0';g.strokeStyle='#ffd2df';g.lineWidth=3;g.lineCap='round';
+   g.beginPath();g.moveTo(-9,22);g.lineTo(-9,-25);g.lineTo(-2,-39);g.moveTo(9,22);g.lineTo(9,-25);g.lineTo(2,-39);g.stroke();
+   g.strokeStyle='#ff79a9';g.lineWidth=4;g.beginPath();g.moveTo(-9,22);g.lineTo(9,22);g.stroke();
+   g.restore();return;
+ }
+ if(catcherType===4){
+   // Wave 4: a tiny forked lightning rod.
+   g.shadowBlur=pin.flash>0?24:12;g.shadowColor='#7deaff';g.strokeStyle='#c7f7ff';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(0,-42);g.lineTo(-5,-25);g.lineTo(3,-18);g.lineTo(-3,-4);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(-3,-4);g.lineTo(-3,19);g.moveTo(3,-18);g.lineTo(10,-27);g.stroke();g.fillStyle='#e9ffff';g.beginPath();g.arc(0,-42,2.2,0,7);g.fill();g.restore();return;
+ }
+ if(catcherType===5){
+   // Wave 5: ice-crystal pick.
+   g.shadowBlur=13;g.shadowColor='#b9e7ff';g.fillStyle='#d9f5ff';g.strokeStyle='#ffffff';g.lineWidth=1.2;g.beginPath();g.moveTo(0,-42);g.lineTo(9,-12);g.lineTo(5,16);g.lineTo(0,25);g.lineTo(-5,16);g.lineTo(-9,-12);g.closePath();g.fill();g.stroke();g.restore();return;
+ }
+ if(catcherType===6){
+   // Wave 6: glass dropper.
+   g.shadowBlur=12;g.shadowColor='#86ff9c';g.fillStyle='#8de5aa99';g.strokeStyle='#c9ffd5';g.lineWidth=2;g.beginPath();g.moveTo(0,-42);g.lineTo(7,-17);g.lineTo(6,15);g.quadraticCurveTo(0,26,-6,15);g.lineTo(-7,-17);g.closePath();g.fill();g.stroke();g.fillStyle='#d7ffe0';g.fillRect(-4,-25,8,5);g.restore();return;
+ }
+ if(catcherType===7){
+   // Wave 7: everyday screwdriver with a bright metal tip.
+   g.shadowBlur=13;g.shadowColor='#d5a0ff';g.fillStyle='#a88ad1';g.strokeStyle='#e7d5ff';g.lineWidth=1.4;g.beginPath();g.roundRect(-7,-2,14,28,5);g.fill();g.stroke();g.fillStyle='#b8c5cc';g.beginPath();g.moveTo(-2,-2);g.lineTo(-1,-36);g.lineTo(0,-42);g.lineTo(1,-36);g.lineTo(2,-2);g.closePath();g.fill();g.restore();return;
+ }
+ // Stylus-like catcher: very fine point, widening into a rounded graphite grip.
+ g.shadowBlur=pin.flash>0?22:9;g.shadowColor=pin.flash>0?'#b8f5ff':'#b8c5cc55';
+ let grad=g.createLinearGradient(-7,0,7,0);grad.addColorStop(0,'#46515a');grad.addColorStop(.32,'#aeb9c0');grad.addColorStop(.52,'#eef2f1');grad.addColorStop(.78,'#77838c');grad.addColorStop(1,'#3f4a52');
+ g.fillStyle=grad;g.strokeStyle='#e3edf188';g.lineWidth=1;
+ // Slim precision stylus with a tapered metal shaft and a small hexagonal grip.
+ g.beginPath();g.moveTo(0,-42);g.quadraticCurveTo(1,-28,3,-15);g.lineTo(6,-2);g.lineTo(7,13);g.lineTo(5,18);g.lineTo(5,23);g.lineTo(3,27);g.lineTo(-3,27);g.lineTo(-5,23);g.lineTo(-5,18);g.lineTo(-7,13);g.lineTo(-6,-2);g.lineTo(-3,-15);g.quadraticCurveTo(-1,-28,0,-42);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='#e7eef066';g.lineWidth=1;g.beginPath();g.moveTo(-3,-8);g.lineTo(-4,15);g.moveTo(3,-8);g.lineTo(4,15);g.stroke();
+ g.fillStyle='#59656e';g.beginPath();g.moveTo(-5,17);g.lineTo(5,17);g.lineTo(5,23);g.lineTo(3,27);g.lineTo(-3,27);g.lineTo(-5,23);g.closePath();g.fill();
+ g.strokeStyle='#cbd5da88';g.beginPath();g.moveTo(-4,20);g.lineTo(4,20);g.moveTo(-3,24);g.lineTo(3,24);g.stroke();
+ // Fine contact point is the only active catching surface.
+ g.fillStyle='#eaffff';g.shadowBlur=14;g.shadowColor='#9ceeff';g.beginPath();g.arc(0,-42,2.1,0,Math.PI*2);g.fill();
+ g.restore();
+}
+draw();
+})();
+</script>
+</body></html>
